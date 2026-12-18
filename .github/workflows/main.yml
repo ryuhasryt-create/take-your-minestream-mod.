@@ -1,0 +1,42 @@
+
+name: Build Minecraft Mod
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'take-your-minestream-main.zip'
+      - '.github/workflows/main.yml'
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '9.8'
+
+      - name: Extract source
+        run: unzip take-your-minestream-main.zip -d source
+
+      - name: Build mod
+        run: |
+          cd source/take-your-minestream-main
+          gradle build
+
+      - name: Upload JAR
+        uses: actions/upload-artifact@v4
+        with:
+          name: minecraft-mod
+          path: source/take-your-minestream-main/**/build/libs/*.jar
