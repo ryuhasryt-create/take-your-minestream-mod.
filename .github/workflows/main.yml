@@ -1,14 +1,20 @@
 name: Build Minecraft Mod
-on: [push, pull_request, workflow_dispatch]
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'take-your-minestream-main.zip'
+      - '.github/workflows/main.yml'
 
 jobs:
   build:
     runs-on: ubuntu-24.04
-    defaults:
-      run:
-        working-directory: source/take-your-minestream-main
     steps:
       - uses: actions/checkout@v5
+
+      - name: Extract source
+        run: unzip -q take-your-minestream-main.zip -d source
 
       - uses: actions/setup-java@v5
         with:
@@ -17,13 +23,14 @@ jobs:
             25
             21
 
-      - name: Make gradlew executable
-        run: chmod +x ./gradlew
-
       - name: Build Fabric 1.21.11
-        run: ./gradlew -Pmod.loaders=fabric :fabric:1.21.11:collectJars --stacktrace
+        working-directory: source/take-your-minestream-main
+        run: |
+          chmod +x ./gradlew
+          ./gradlew -Pmod.loaders=fabric :fabric:1.21.11:collectJars --stacktrace
 
       - name: List output
+        working-directory: source/take-your-minestream-main
         run: find build/libs -name '*.jar'
 
       - uses: actions/upload-artifact@v5
